@@ -107,7 +107,7 @@ export interface Options {
     methods?: string;
   };
   /** Used to create links within the component info bubble */
-  referencesTemplate?: (name: string, tag?: string) => Reference;
+  referencesTemplate?: (name: string, tag?: string) => Reference | Reference[];
   /** The property form your CEM component object to display your types */
   typesSrc?: string;
   /** Automatically adds reference to yor package.json */

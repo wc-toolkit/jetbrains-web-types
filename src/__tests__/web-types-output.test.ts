@@ -97,6 +97,46 @@ describe("getWebTypesData", () => {
     expect(size.value.type).toBe("Size");
   });
 
+  test("given a referencesTemplate returning a reference, it should set doc-url", () => {
+    const data = JSON.parse(
+      getWebTypesData(customElementsManifest, {
+        referencesTemplate: (name: string, tag?: string) => ({
+          name: "Docs",
+          url: `https://example.com/${tag}`,
+        }),
+      }),
+    );
+
+    expect(data.contributions.html.elements[0]["doc-url"]).toBe(
+      "https://example.com/my-button",
+    );
+  });
+
+  test("given a referencesTemplate returning a list, it should use the first reference with a url", () => {
+    const data = JSON.parse(
+      getWebTypesData(customElementsManifest, {
+        referencesTemplate: (name: string, tag?: string) => [
+          { name: "Empty", url: "" },
+          { name: "Docs", url: `https://example.com/${tag}` },
+        ],
+      }),
+    );
+
+    expect(data.contributions.html.elements[0]["doc-url"]).toBe(
+      "https://example.com/my-button",
+    );
+  });
+
+  test("given no reference url, it should not set doc-url", () => {
+    const data = JSON.parse(
+      getWebTypesData(customElementsManifest, {
+        referencesTemplate: () => ({ name: "Docs", url: "" }),
+      }),
+    );
+
+    expect(data.contributions.html.elements[0]["doc-url"]).toBeUndefined();
+  });
+
   test("given a component without descriptions, it should not print undefined", () => {
     const data = JSON.parse(getWebTypesData(customElementsManifest, {}));
     const description = data.contributions.html.elements[0].description;

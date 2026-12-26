@@ -3,6 +3,7 @@ import path from "path";
 import type {
   JsProperties,
   Options,
+  Reference,
   WebTypeCssProperty,
   WebTypeCssPart,
   WebTypeElement,
@@ -55,9 +56,7 @@ export function getTagList(
   options: Options,
 ): WebTypeElement[] {
   return components.map((component: Component) => {
-    const reference = options.referenceTemplate
-      ? options.referenceTemplate(component.name, component.tagName)
-      : undefined;
+    const reference = getComponentReference(component, options);
 
     const symbol = component.tagName
       ? sourceSymbols.get(component.tagName)
@@ -79,7 +78,7 @@ export function getTagList(
       source: symbol,
     };
 
-    if (reference?.url) {
+    if (reference) {
       element["doc-url"] = reference.url;
     }
 
@@ -89,6 +88,17 @@ export function getTagList(
 
     return element;
   });
+}
+
+function getComponentReference(
+  component: Component,
+  options: Options,
+): Reference | undefined {
+  const result =
+    options.referencesTemplate?.(component.name, component.tagName) ??
+    options.referenceTemplate?.(component.name, component.tagName);
+  const references = Array.isArray(result) ? result : [result];
+  return references.find((x) => x?.url);
 }
 
 export function getComponentsExportsMap(

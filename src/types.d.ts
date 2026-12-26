@@ -19,7 +19,10 @@ export interface Options extends BaseOptions {
   /** Automatically adds reference to yor package.json */
   packageJson?: boolean;
   /** Used to create a link within the component info bubble */
+  /** @deprecated use referencesTemplate */
   referenceTemplate?: (name: string, tag?: string) => Reference;
+  /** Used to create a link within the component info bubble. The first reference with a url is used. */
+  referencesTemplate?: (name: string, tag?: string) => Reference | Reference[];
   /** Adds an icon link to the webtypes.json  **/
   defaultIcon?: string;
   /** Used to amend the modules paths to actual source (when outdir is a subdirectory for instance) */
