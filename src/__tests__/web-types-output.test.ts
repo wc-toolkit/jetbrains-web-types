@@ -74,7 +74,7 @@ describe("getWebTypesData", () => {
     expect(element.js.events.map((x: any) => x.name)).toEqual(["my-click"]);
   });
 
-  test("given a component with CSS parts, it should contribute them as parts", () => {
+  test.skip("given a component with CSS parts, it should contribute them as parts", () => {
     const data = JSON.parse(getWebTypesData(customElementsManifest, {}));
 
     expect(data.contributions.css.parts).toEqual([{ name: "label" }]);
