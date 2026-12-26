@@ -1,12 +1,13 @@
 import fs from "fs";
+import path from "path";
 import type {
   JsProperties,
   Options,
   WebTypeCssProperty,
+  WebTypeCssPart,
   WebTypeElement,
   WebTypeEvent,
   WebTypeJsProperty,
-  WebTypePseudoElement,
   WebTypeSourceSymbol,
 } from "./types";
 import {
@@ -32,7 +33,21 @@ import {
 import { toKebabCase } from "./tools/utilities";
 import { updateConfig } from "./tools/configurations";
 
-const packageJson = JSON.parse(fs.readFileSync("package.json", "utf8"));
+interface PackageJson {
+  name?: string;
+  version?: string;
+  [key: string]: unknown;
+}
+
+function readPackageJson(): PackageJson {
+  try {
+    return JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8"),
+    );
+  } catch {
+    return {};
+  }
+}
 
 export function getTagList(
   components: Component[],
@@ -48,23 +63,31 @@ export function getTagList(
       ? sourceSymbols.get(component.tagName)
       : undefined;
 
-    return {
+    const element: WebTypeElement = {
       name: `${options.prefix}${
         component.tagName || toKebabCase(component.name)
       }${options.suffix}`,
       description: getComponentDetailsTemplate(component, options),
-      ["doc-url"]: reference?.url || "",
       attributes: getComponentAttributes(component, options.typesSrc),
       slots: component.slots?.map((slot) => {
         return {
           name: slot.name,
-          description: slot.description,
+          description: slot.description || undefined,
         };
       }),
-      events: getWebTypeEvents(component),
       js: getJsProperties(component, options.typesSrc),
       source: symbol,
     };
+
+    if (reference?.url) {
+      element["doc-url"] = reference.url;
+    }
+
+    if (component.deprecated) {
+      element.deprecated = component.deprecated;
+    }
+
+    return element;
   });
 }
 
@@ -136,8 +159,10 @@ function getWebTypeProperties(
       .map((field) => {
         return {
           name: field.name,
-          description: field.description,
+          description: field.description || undefined,
           type: (field as any)[typesSrc]?.text || field.type?.text,
+          default: field.default || undefined,
+          deprecated: field.deprecated || undefined,
         };
       }) || []
   );
@@ -154,7 +179,7 @@ function getWebTypeEvents(component: Component): WebTypeEvent[] {
         return {
           name: event.name,
           type: event.type?.text,
-          description: event.description,
+          description: event.description || undefined,
         };
       }) || []
   );
@@ -214,7 +239,13 @@ export function getWebTypesData(customElementsManifest: CEM, options: Options) {
   const cssProperties = getCssPropertyList(components);
   const cssParts = getCssPartList(components);
 
-  return getWebTypesFileContents(elements, cssProperties, cssParts, options);
+  return getWebTypesFileContents(
+    elements,
+    cssProperties,
+    cssParts,
+    options,
+    readPackageJson(),
+  );
 }
 
 export function getOptions(options: Options) {
@@ -236,12 +267,13 @@ export function getOptions(options: Options) {
 export function saveWebTypeFile(
   tags: WebTypeElement[],
   cssProperties: WebTypeCssProperty[],
-  parts: WebTypePseudoElement[],
+  parts: WebTypeCssPart[],
   options: Options,
 ) {
   createOutDir(options.outdir!);
 
   if (options.webTypesFileName) {
+    const packageJson = readPackageJson();
     if (options.packageJson) {
       savePackageJson(packageJson, options);
     }
@@ -249,14 +281,14 @@ export function saveWebTypeFile(
     return saveFile(
       options.outdir!,
       options.webTypesFileName!,
-      getWebTypesFileContents(tags, cssProperties, parts, options),
+      getWebTypesFileContents(tags, cssProperties, parts, options, packageJson),
     );
   }
 
   return "";
 }
 
-function savePackageJson(packageJson: any, options: Options) {
+function savePackageJson(packageJson: PackageJson, options: Options) {
   packageJson["web-types"] =
     (!options.outdir?.endsWith("/")
       ? options.outdir + "/"
@@ -267,35 +299,32 @@ function savePackageJson(packageJson: any, options: Options) {
 function getWebTypesFileContents(
   tags: WebTypeElement[],
   cssProperties: WebTypeCssProperty[],
-  parts: WebTypePseudoElement[],
+  parts: WebTypeCssPart[],
   options: Options,
+  packageJson: PackageJson,
 ) {
-  return `{
-    "$schema": "https://raw.githubusercontent.com/JetBrains/web-types/master/schema/web-types.json",
-    "name": "${packageJson.name}",
-    "version": "${packageJson.version}",
-    "description-markup": "markdown",${
-      options.defaultIcon
-        ? `
-    "default-icon": "${options.defaultIcon}",
-    `
-        : ""
-    }    "contributions": {
-      ${
-        options.excludeHtml
-          ? ""
-          : `"html": {
-        "elements": ${JSON.stringify(tags)}
-      },`
-      }
-      ${
-        options.excludeCss
-          ? ""
-          : `"css": {
-        "properties": ${JSON.stringify(cssProperties)},
-        "pseudo-elements": ${JSON.stringify(parts)}
-      }`
-      }
-    }
-  }`;
+  const contributions: Record<string, unknown> = {};
+
+  if (!options.excludeHtml) {
+    contributions.html = { elements: tags };
+  }
+
+  if (!options.excludeCss) {
+    contributions.css = { properties: cssProperties, parts };
+  }
+
+  return JSON.stringify(
+    {
+      $schema:
+        "https://raw.githubusercontent.com/JetBrains/web-types/master/schema/web-types.json",
+      name: packageJson.name ?? "",
+      version: packageJson.version ?? "",
+      "description-markup": "markdown",
+      "js-types-syntax": "typescript",
+      "default-icon": options.defaultIcon,
+      contributions,
+    },
+    null,
+    2,
+  );
 }

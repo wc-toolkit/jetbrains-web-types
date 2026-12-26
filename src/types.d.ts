@@ -36,7 +36,14 @@ export interface WebTypeElement {
   source?: WebTypeSourceSymbol;
   ["doc-url"]?: string;
   attributes: WebTypeAttribute[];
+  slots?: WebTypeSlot[];
   js?: JsProperties;
+  deprecated?: boolean | string;
+}
+
+export interface WebTypeSlot {
+  name: string;
+  description?: string;
 }
 
 export interface WebTypeAttribute {
@@ -44,6 +51,7 @@ export interface WebTypeAttribute {
   description?: string;
   default?: string;
   value: WebTypeValue;
+  deprecated?: boolean | string;
 }
 
 export interface WebTypeJsProperty {
@@ -51,6 +59,7 @@ export interface WebTypeJsProperty {
   description?: string;
   type?: string;
   default?: string;
+  deprecated?: boolean | string;
 }
 
 export interface WebTypeValue {
@@ -68,12 +77,9 @@ export interface WebTypeEvent {
   description?: string;
 }
 
-export interface WebTypePseudoElement {
+export interface WebTypeCssPart {
   name: string;
   description?: string;
-  docUrl?: string;
-  arguments?: boolean;
-  deprecated?: boolean;
 }
 
 export interface WebTypeCssProperty {

@@ -1,71 +1,97 @@
-import { type Component } from "./tools/cem-utils";
+import { type Component, EXCLUDED_TYPES } from "./tools/cem-utils";
 import type {
   WebTypeAttribute,
   WebTypeCssProperty,
-  WebTypePseudoElement,
+  WebTypeCssPart,
 } from "./types";
+
+/**
+ * Returns the literal values of a type (ex: `'primary' | 'secondary'` or `--a|4px`).
+ * Returns an empty array for types that are not a list of literals, such as `string` or `Size`.
+ * @param typeText the type text from the Custom Elements Manifest
+ */
+export function getLiteralValues(typeText?: string): string[] {
+  if (!typeText) {
+    return [];
+  }
+
+  const separator = typeText.includes("|") ? "|" : ",";
+  const members = typeText.split(separator).map((x) => x.trim());
+  const values: string[] = [];
+
+  for (const member of members) {
+    const quoted = member.match(/^(['"])(.*)\1$/);
+    if (quoted) {
+      values.push(quoted[2]);
+    } else if (
+      members.length === 1 ||
+      EXCLUDED_TYPES.includes(member) ||
+      !/^[^\s<>()[\]{}:;,'"]+$/.test(member)
+    ) {
+      return [];
+    } else {
+      values.push(member);
+    }
+  }
+
+  return values;
+}
+
+function uniqueByName<T extends { name: string }>(items: T[]): T[] {
+  return items.filter(
+    (item, index) => items.findIndex((x) => x.name === item.name) === index,
+  );
+}
 
 export function getCssPropertyList(
   components: Component[],
 ): WebTypeCssProperty[] {
-  return (
-    components?.map((component: Component) => {
-      return (
+  return uniqueByName(
+    components.flatMap(
+      (component) =>
         component.cssProperties?.map((prop) => {
+          const values = getLiteralValues(prop.type?.text);
           return {
             name: prop.name,
-            description: prop.description,
+            description: prop.description || undefined,
+            values: values.length ? values : undefined,
           };
-        }) || []
-      );
-    }) || []
-  ).flat();
+        }) || [],
+    ),
+  );
 }
 
-export function getCssPartList(
-  components: Component[],
-): WebTypePseudoElement[] {
-  return (
-    components?.map((component: Component) => {
-      return (
-        component.cssParts?.map((prop) => {
+export function getCssPartList(components: Component[]): WebTypeCssPart[] {
+  return uniqueByName(
+    components.flatMap(
+      (component) =>
+        component.cssParts?.map((part) => {
           return {
-            name: `part(${prop.name})`,
-            description: prop.description,
+            name: part.name,
+            description: part.description || undefined,
           };
-        }) || []
-      );
-    }) || []
-  ).flat();
-}
-
-export function getCssPropertyValues(value?: string): string[] {
-  return value
-    ? (value.includes("|") ? value.split("|") : value.split(",")).map((x) =>
-        getCssNameValue(x.trim()),
-      )
-    : [];
-}
-
-function getCssNameValue(value: string) {
-  return !value ? "" : value.startsWith("--") ? `var(${value})` : value;
+        }) || [],
+    ),
+  );
 }
 
 export function getComponentAttributes(component: Component, typeSrc = "type") {
   const attributes: WebTypeAttribute[] = [];
   component?.attributes?.forEach((attr) => {
-    const existingAttr = attributes.find(
-      (x) => x.name === attr.name || x.name === attr.fieldName,
-    );
-    if (existingAttr) {
+    const name = attr.name || attr.fieldName;
+    if (attributes.some((x) => x.name === name)) {
       return;
     }
 
+    const typeText = (attr as any)[`${typeSrc}`]?.text || attr.type?.text;
+    const values = getLiteralValues(typeText);
+
     attributes.push({
-      name: attr.name || attr.fieldName,
-      description: attr.description,
+      name,
+      description: attr.description || undefined,
+      deprecated: attr.deprecated || undefined,
       value: {
-        type: (attr as any)[`${typeSrc}`]?.text || attr.type?.text || "string",
+        type: values.length ? values : typeText || "string",
         default: attr.default,
       },
     } as WebTypeAttribute);
