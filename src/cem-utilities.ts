@@ -1,4 +1,4 @@
-import { type Component } from "../../../tools/cem-utils";
+import { type Component } from "./tools/cem-utils";
 import type {
   WebTypeAttribute,
   WebTypeCssProperty,

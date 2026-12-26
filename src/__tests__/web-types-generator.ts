@@ -5,7 +5,7 @@ import {
   getTagList,
   getComponentsExportsMap,
 } from "../web-types-generator";
-import { getComponents } from "../../../../tools/cem-utils";
+import { getComponents } from "../tools/cem-utils";
 
 describe("web-types-generator", () => {
   const components = getComponents(customElementsManifest);

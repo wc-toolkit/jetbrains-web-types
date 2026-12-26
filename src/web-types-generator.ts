@@ -14,7 +14,7 @@ import {
   type CEM,
   Component,
   getComponentDetailsTemplate,
-} from "../../../tools/cem-utils";
+} from "./tools/cem-utils";
 import type * as schema from "custom-elements-manifest/schema";
 import {
   getComponentAttributes,
@@ -28,9 +28,9 @@ import {
   logRed,
   logYellow,
   saveFile,
-} from "../../../tools/integrations";
-import { toKebabCase } from "../../../tools/utilities";
-import { updateConfig } from "../../../tools/configurations";
+} from "./tools/integrations";
+import { toKebabCase } from "./tools/utilities";
+import { updateConfig } from "./tools/configurations";
 
 const packageJson = JSON.parse(fs.readFileSync("package.json", "utf8"));
 
@@ -89,9 +89,9 @@ export function getComponentsExportsMap(
             {
               symbol: e.declaration.name,
               module: options.modulePathTemplate?.(
-                    e.declaration.name,
-                    e.declaration.module!,
-                  )
+                e.declaration.name,
+                e.declaration.module!,
+              ),
             } as WebTypeSourceSymbol,
           ]),
       )

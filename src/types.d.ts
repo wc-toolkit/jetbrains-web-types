@@ -1,5 +1,5 @@
-import { BaseOptions } from "../../../tools/configurations";
-import type { CEM } from "../../../tools/cem-utils";
+import { BaseOptions } from "./tools/configurations";
+import type { CEM } from "./tools/cem-utils";
 
 /**
  * WEB-TYPE

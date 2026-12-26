@@ -1,4 +1,4 @@
-import type { CEM } from "../../../../tools/cem-utils";
+import type { CEM } from "../tools/cem-utils";
 
 export const customElementsManifest: CEM = {
   schemaVersion: "1.0.0",

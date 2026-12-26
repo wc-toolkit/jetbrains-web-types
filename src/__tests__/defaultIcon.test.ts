@@ -5,7 +5,7 @@ import {
   getTagList,
   saveWebTypeFile,
 } from "../web-types-generator";
-import { getComponents } from "../../../../tools/cem-utils";
+import { getComponents } from "../tools/cem-utils";
 import { readFileSync } from "fs";
 
 describe("web-types-generator", () => {
