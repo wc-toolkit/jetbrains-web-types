@@ -3,7 +3,7 @@ import type { Options, Params } from "./types";
 
 export function customElementJetBrainsPlugin(options: Options = {}) {
   return {
-    name: "custom-element-jet-brains-integration",
+    name: "jetbrains-web-types",
     packageLinkPhase({ customElementsManifest }: Params) {
       generateCustomElementWebTypes(customElementsManifest, options);
     },

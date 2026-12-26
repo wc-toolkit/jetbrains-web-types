@@ -16,13 +16,13 @@ This package includes two ways to generate the custom data config file:
 ### Install
 
 ```bash
-npm i -D custom-element-jet-brains-integration
+npm i -D jetbrains-web-types
 ```
 
 ### Build Pipeline
 
 ```js
-import { generateJetBrainsWebTypes } from "custom-element-jet-brains-integration";
+import { generateJetBrainsWebTypes } from "jetbrains-web-types";
 import manifest from "./path/to/custom-elements.json";
 
 const options = {...};
@@ -44,7 +44,7 @@ Ensure the following steps have been taken in your component library prior to us
 ```js
 // custom-elements-manifest.config.js
 
-import { customElementJetBrainsPlugin } from "custom-element-jet-brains-integration";
+import { customElementJetBrainsPlugin } from "jetbrains-web-types";
 
 const options = {...};
 
@@ -128,7 +128,7 @@ Here is an sample configuration.
 ```js
 // custom-elements-manifest.config.js
 
-import { customElementJetBrainsPlugin } from "custom-element-jet-brains-integration";
+import { customElementJetBrainsPlugin } from "jetbrains-web-types";
 
 const options = {
   /** Path to output directory */

@@ -1,5 +1,5 @@
 {
-  "name": "custom-element-jet-brains-integration",
+  "name": "jetbrains-web-types",
   "version": "1.8.0",
   "description": "Tools for integrating web components/custom elements into JetBrains IDEs",
   "main": "./dist/index.cjs",
@@ -25,14 +25,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/break-stuff/cem-tools.git"
+    "url": "git+https://github.com/wc-toolkit/jetbrains-web-types.git"
   },
   "author": "",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/break-stuff/cem-tools/issues"
+    "url": "https://github.com/wc-toolkit/jetbrains-web-types/issues"
   },
-  "homepage": "https://github.com/break-stuff/cem-tools/blob/main/packages/jet-brains-integration/README.md",
+  "homepage": "https://github.com/wc-toolkit/jetbrains-web-types#readme",
   "dependencies": {
     "@prettier/sync": "^0.5.2"
   },
