@@ -1,5 +1,5 @@
 {
-  "name": "jetbrains-web-types",
+  "name": "@wc-toolkit/jetbrains-web-types",
   "version": "1.0.0",
   "description": "Tools for integrating web components/custom elements into JetBrains IDEs",
   "main": "./dist/index.cjs",
